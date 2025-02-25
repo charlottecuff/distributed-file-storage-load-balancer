@@ -59,6 +59,10 @@ public class PrimaryController {
 
         Optional<ButtonType> result = alert.showAndWait();
     }
+    @FXML void loginButtonHandle(){
+        Stage FileManagementStage = new Stage();
+        
+    }
 
     @FXML
     private void switchToSecondary() {
