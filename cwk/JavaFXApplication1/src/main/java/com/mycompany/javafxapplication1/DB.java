@@ -79,7 +79,7 @@ public class DB {
             connection = DriverManager.getConnection(fileName);
             var statement = connection.createStatement();
             statement.setQueryTimeout(timeout);
-            statement.executeUpdate("create table if not exists " + tableName + "(id integer primary key autoincrement, name string, password string)");
+            statement.executeUpdate("create table if not exists " + tableName + "(id integer primary key autoincrement, name string, password string, isAdmin string)");
 
         } catch (SQLException ex) {
             Logger.getLogger(DB.class.getName()).log(Level.SEVERE, null, ex);
@@ -120,20 +120,21 @@ public class DB {
             }
         }
     }
-
     /**
-     * @brief add data to the database method
-     * @param user name of type String
-     * @param password of type String
+     * used to edit collums
+     * @param user
+     * @throws InvalidKeySpecException
+     * @throws ClassNotFoundException 
      */
-        public void addDataToDB(String user, String password) throws InvalidKeySpecException, ClassNotFoundException {
+    
+     public void addDataToDB(String user, String isAdmin) throws InvalidKeySpecException, ClassNotFoundException {
         try {
             Class.forName("org.sqlite.JDBC");
             connection = DriverManager.getConnection(fileName);
             var statement = connection.createStatement();
             statement.setQueryTimeout(timeout);
 //            System.out.println("Adding User: " + user + ", Password: " + password);
-            statement.executeUpdate("insert into " + dataBaseTableName + " (name, password) values('" + user + "','" + generateSecurePassword(password) + "')");
+            statement.executeUpdate("UPTATE " + dataBaseTableName + "UPDATE isAdmin = TRUE WHERE name = ''"+user);
         } catch (SQLException ex) {
             Logger.getLogger(DB.class.getName()).log(Level.SEVERE, null, ex);
         } finally {
@@ -157,10 +158,72 @@ public class DB {
     }
 
     /**
+     * @brief add data to the database method
+     * @param user name of type String
+     * @param password of type String
+     */
+    public void addDataToDB(String user, String password, String isAdmin) throws InvalidKeySpecException, ClassNotFoundException {
+        try {
+            Class.forName("org.sqlite.JDBC");
+            connection = DriverManager.getConnection(fileName);
+            var statement = connection.createStatement();
+            statement.setQueryTimeout(timeout);
+//            System.out.println("Adding User: " + user + ", Password: " + password);
+            statement.executeUpdate("insert into " + dataBaseTableName + " (name, password, isAdmin) values('" + user + "','" + generateSecurePassword(password) + "', 'FALSE')");
+        } catch (SQLException ex) {
+            Logger.getLogger(DB.class.getName()).log(Level.SEVERE, null, ex);
+        } finally {
+            try {
+                if (connection != null) {
+                    connection.close();
+                }
+            } catch (SQLException ex) {
+                Logger.getLogger(DB.class.getName()).log(Level.SEVERE, null, ex);
+            } finally {
+                try {
+                    if (connection != null) {
+                        connection.close();
+                    }
+                } catch (SQLException e) {
+                    // connection close failed.
+                    System.err.println(e.getMessage());
+                }
+            }
+        }
+    }
+    
+    public String getDataFromTable(String user) throws ClassNotFoundException{
+        String result="error";
+        try {
+            Class.forName("org.sqlite.JDBC");
+            connection = DriverManager.getConnection(fileName);
+            var statement = connection.createStatement();
+            statement.setQueryTimeout(timeout);
+            ResultSet rs = statement.executeQuery("SELECT isAdmin FROM " + this.dataBaseTableName+"WHERE ''"+user);
+            while (rs.next()) {
+                // read the result set
+                result = rs.getString("isAdmin");
+            }
+            return result;
+        } catch (SQLException ex) {
+            Logger.getLogger(DB.class.getName()).log(Level.SEVERE, null, ex);
+        } finally {
+            try {
+                if (connection != null) {
+                    connection.close();
+                }
+            } catch (SQLException e) {
+                // connection close failed.
+                System.err.println(e.getMessage());
+            }
+        }
+        return result;
+    }
+    /**
      * @brief get data from the Database method
      * @retunr results as ResultSet
      */
-    public ObservableList<User> getDataFromTable() throws ClassNotFoundException {
+    public ObservableList<User> getTableInfo() throws ClassNotFoundException {
         ObservableList<User> result = FXCollections.observableArrayList();
         try {
             Class.forName("org.sqlite.JDBC");
@@ -225,6 +288,28 @@ public class DB {
 
         return flag;
     }
+    
+    public void delUserAccount(String user)throws InvalidKeySpecException, ClassNotFoundException{
+        try {
+            // create a database connection
+            Class.forName("org.sqlite.JDBC");
+            connection = DriverManager.getConnection(fileName);
+            var statement = connection.createStatement();
+            statement.setQueryTimeout(timeout);
+            statement.executeUpdate("DELETE FROM users WHERE name = ''"+user);
+        } catch (SQLException ex) {
+            Logger.getLogger(DB.class.getName()).log(Level.SEVERE, null, ex);
+        } finally {
+            try {
+                if (connection != null) {
+                    connection.close();
+                }
+            } catch (SQLException e) {
+                // connection close failed.
+                System.err.println(e.getMessage());
+            }
+        }
+    }
 
     private String getSaltvalue(int length) {
         StringBuilder finalval = new StringBuilder(length);
@@ -249,6 +334,7 @@ public class DB {
             spec.clearPassword();
         }
     }
+    
 
     public String generateSecurePassword(String password) throws InvalidKeySpecException {
         String finalval = null;
