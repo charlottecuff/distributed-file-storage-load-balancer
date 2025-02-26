@@ -83,32 +83,33 @@ public class RegisterController {
 
     @FXML
     private void registerBtnHandler(ActionEvent event) {
-        Stage secondaryStage = new Stage();
+        Stage FileMangementStage = new Stage();
         Stage primaryStage = (Stage) registerBtn.getScene().getWindow();
         try {
             FXMLLoader loader = new FXMLLoader();
-            DB myObj = new DB();
+               
             if (passPasswordField.getText().equals(rePassPasswordField.getText())) {
-                myObj.addDataToDB(userTextField.getText(), passPasswordField.getText());
+                User currentUser = new User(userTextField.getText(), passPasswordField.getText());
+                currentUser.createAccount(currentUser.getUser(), currentUser.getPass());
                 dialogue("Adding information to the database", "Successful!");
                 String[] credentials = {userTextField.getText(), passPasswordField.getText()};
-                loader.setLocation(getClass().getResource("secondary.fxml"));
+                loader.setLocation(getClass().getResource("FileMangement.fxml"));
                 Parent root = loader.load();
                 Scene scene = new Scene(root, 640, 480);
-                secondaryStage.setScene(scene);
-                SecondaryController controller = loader.getController();
-                secondaryStage.setTitle("Show users");
-                controller.initialise(credentials);
+                FileMangementStage.setScene(scene);
+                FileMangementController controller = loader.getController();
+                FileMangementStage.setTitle("Show users");
+                //controller.initialise(credentials);
                 String msg = "some data sent from Register Controller";
-                secondaryStage.setUserData(msg);
+                FileMangementStage.setUserData(msg);
             } else {
                 loader.setLocation(getClass().getResource("register.fxml"));
                 Parent root = loader.load();
                 Scene scene = new Scene(root, 640, 480);
-                secondaryStage.setScene(scene);
-                secondaryStage.setTitle("Register a new User");
+                FileMangementStage.setScene(scene);
+                FileMangementStage.setTitle("Register a new User");
             }
-            secondaryStage.show();
+            FileMangementStage.show();
             primaryStage.close();
 
         } catch (Exception e) {
