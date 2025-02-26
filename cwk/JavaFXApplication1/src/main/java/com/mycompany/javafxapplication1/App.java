@@ -1,5 +1,7 @@
 package com.mycompany.javafxapplication1;
 
+
+
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -18,6 +20,9 @@ public class App extends Application {
     @Override
     public void start(Stage stage) throws IOException {
         Stage secondaryStage = new Stage();
+        DockerMySQLtoSQLite dockerSQLSync = new DockerMySQLtoSQLite();
+        dockerSQLSync.syncMySQLToSQLite();
+        dockerSQLSync.syncSQLiteToMySQL();
         DB myObj = new DB();
         myObj.log("-------- Simple Tutorial on how to make JDBC connection to SQLite DB ------------");
         myObj.log("\n---------- Drop table ----------");
