@@ -67,12 +67,8 @@ public class DB {
             e.printStackTrace();
         }
     }
-        
-    /**
-     * @brief create a new table
-     * @param tableName name of type String
-     */
-    public void createTable(String tableName) throws ClassNotFoundException {
+
+      public void createTable(String tableName) throws ClassNotFoundException {
         try {
             // create a database connection
             Class.forName("org.sqlite.JDBC");
@@ -80,6 +76,34 @@ public class DB {
             var statement = connection.createStatement();
             statement.setQueryTimeout(timeout);
             statement.executeUpdate("create table if not exists " + tableName + "(id integer primary key autoincrement, name string, password string, isAdmin string)");
+
+        } catch (SQLException ex) {
+            Logger.getLogger(DB.class.getName()).log(Level.SEVERE, null, ex);
+        } finally {
+            try {
+                if (connection != null) {
+                    connection.close();
+                }
+            } catch (SQLException e) {
+                // connection close failed.
+                System.err.println(e.getMessage());
+            }
+        }
+    }
+    /**
+     * @brief create a new table
+     * @param tableName name of type String
+     */
+    public void createFileTable(String tableName) throws ClassNotFoundException {
+        try {
+            // create a database connection
+            Class.forName("org.sqlite.JDBC");
+            connection = DriverManager.getConnection(fileName);
+            var statement = connection.createStatement();
+            statement.setQueryTimeout(timeout);
+            statement.executeUpdate("create table if not exists " + tableName + "(id INT AUTO_INCREMENT PRIMARY KEY," +
+"    filename VARCHAR(255)" +
+"    file_data BLOB)");
 
         } catch (SQLException ex) {
             Logger.getLogger(DB.class.getName()).log(Level.SEVERE, null, ex);
@@ -120,8 +144,37 @@ public class DB {
             }
         }
     }
+    
+    public void addFileToDB(String tableName) throws InvalidKeySpecException,ClassNotFoundException{
+        try {
+            Class.forName("org.sqlite.JDBC");
+            connection = DriverManager.getConnection(fileName);
+            var statement = connection.createStatement();
+            statement.setQueryTimeout(timeout);
+            statement.executeUpdate("INSERT INTO files (filename, file_data) VALUES (?, ?)");
+        } catch (SQLException ex) {
+            Logger.getLogger(DB.class.getName()).log(Level.SEVERE, null, ex);
+        } finally {
+            try {
+                if (connection != null) {
+                    connection.close();
+                }
+            } catch (SQLException ex) {
+                Logger.getLogger(DB.class.getName()).log(Level.SEVERE, null, ex);
+            } finally {
+                try {
+                    if (connection != null) {
+                        connection.close();
+                    }
+                } catch (SQLException e) {
+                    // connection close failed.
+                    System.err.println(e.getMessage());
+                }
+            }
+        }
+    }
     /**
-     * used to edit collums
+     * used to edit collumns only 
      * @param user
      * @throws InvalidKeySpecException
      * @throws ClassNotFoundException 
