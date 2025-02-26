@@ -18,12 +18,13 @@ import java.util.logging.Logger;
 public class App extends Application {
 
     @Override
-    public void start(Stage stage) throws IOException {
-        Stage secondaryStage = new Stage();
-        DockerMySQLtoSQLite dockerSQLSync = new DockerMySQLtoSQLite();
+    public void start(Stage stage) throws IOException, ClassNotFoundException {
+        DatabaseSync dockerSQLSync = new DatabaseSync();
         dockerSQLSync.syncMySQLToSQLite();
-        dockerSQLSync.syncSQLiteToMySQL();
-        DB myObj = new DB();
+     
+        Stage secondaryStage = new Stage();
+          //dockerSQLSync.syncSQLiteToMySQL();
+        SQLiteDB myObj = new SQLiteDB();
         myObj.log("-------- Simple Tutorial on how to make JDBC connection to SQLite DB ------------");
         myObj.log("\n---------- Drop table ----------");
         try {
