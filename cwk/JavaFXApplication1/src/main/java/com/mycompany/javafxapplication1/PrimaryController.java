@@ -60,7 +60,32 @@ public class PrimaryController {
         Optional<ButtonType> result = alert.showAndWait();
     }
     @FXML void loginButtonHandle(){
-        Stage FileManagementStage = new Stage();
+           Stage secondaryStage = new Stage();
+        Stage primaryStage = (Stage) registerBtn.getScene().getWindow();
+        try {
+            DB myObj = new DB();
+            String[] credentials = {userTextField.getText(), passPasswordField.getText()};
+            if(myObj.validateUser(userTextField.getText(), passPasswordField.getText())){
+                FXMLLoader loader = new FXMLLoader();
+                loader.setLocation(getClass().getResource("secondary.fxml"));
+                Parent root = loader.load();
+                Scene scene = new Scene(root, 640, 480);
+                secondaryStage.setScene(scene);
+                SecondaryController controller = loader.getController();
+                controller.initialise(credentials);
+                secondaryStage.setTitle("Show Users");
+                String msg="some data sent from Primary Controller";
+                secondaryStage.setUserData(msg);
+                secondaryStage.show();
+                primaryStage.close();
+            }
+            else{
+                dialogue("Invalid User Name / Password","Please try again!");
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
         
     }
 
