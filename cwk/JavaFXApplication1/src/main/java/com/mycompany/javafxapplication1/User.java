@@ -68,6 +68,9 @@ public class User {
         
         try{
             dataB.addDataToDB(user, pass, "FALSE");
+            DockerMySQLtoSQLite mySQLDockerSync = new DockerMySQLtoSQLite();
+            mySQLDockerSync.syncSQLiteToMySQL();
+             
             return accountCreated = true;
         }catch(Exception e){
             e.printStackTrace();
