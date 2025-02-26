@@ -21,18 +21,56 @@ public class PrimaryController {
 
     @FXML
     private Button registerBtn;
-
+    @FXML
+    private Button loginBtn;
     @FXML
     private TextField userTextField;
-
     @FXML
     private PasswordField passPasswordField;
+    
+    @FXML 
+    private void loginBtnHandler(ActionEvent event) throws ClassNotFoundException{
+        //connects to the mySQL_container and validates user
+        Stage FileMangementStage = new Stage();
+        Stage primaryStage = (Stage) registerBtn.getScene().getWindow();
+        
+        try {
+            FXMLLoader loader = new FXMLLoader();
+             User currentUser = new User(userTextField.getText(), passPasswordField.getText());
+                
+            if (currentUser.login(currentUser.getUser(), currentUser.getPass())) { 
+                dialogue("user login", "Successful!");        
+                String[] credentials = {userTextField.getText(), passPasswordField.getText()};
+                loader.setLocation(getClass().getResource("FileMangement.fxml"));
+                Parent root = loader.load();
+                Scene scene = new Scene(root, 640, 480);
+                FileMangementStage.setScene(scene);
+                FileMangementController controller = loader.getController();
+                FileMangementStage.setTitle("Show users");
+                //controller.initialise(credentials);
+                String msg = "some data sent from Register Controller";
+                FileMangementStage.setUserData(msg);
+            } else {
+                dialogue("user login", "Unsuccessful!");
+                loader.setLocation(getClass().getResource("register.fxml"));
+                Parent root = loader.load();
+                Scene scene = new Scene(root, 640, 480);
+                FileMangementStage.setScene(scene);
+                FileMangementStage.setTitle("Register a new User");
+            }
+            FileMangementStage.show();
+            primaryStage.close();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 
     @FXML
     private void registerBtnHandler(ActionEvent event) {
         Stage secondaryStage = new Stage();
         Stage primaryStage = (Stage) registerBtn.getScene().getWindow();
-        DB myObj = new DB();
+        SQLiteDB myObj = new SQLiteDB();
         try {
             FXMLLoader loader = new FXMLLoader();
             loader.setLocation(getClass().getResource("register.fxml"));
@@ -63,7 +101,7 @@ public class PrimaryController {
            Stage secondaryStage = new Stage();
         Stage primaryStage = (Stage) registerBtn.getScene().getWindow();
         try {
-            DB myObj = new DB();
+            SQLiteDB myObj = new SQLiteDB();
             String[] credentials = {userTextField.getText(), passPasswordField.getText()};
             if(myObj.validateUser(userTextField.getText(), passPasswordField.getText())){
                 FXMLLoader loader = new FXMLLoader();
@@ -94,7 +132,7 @@ public class PrimaryController {
         Stage secondaryStage = new Stage();
         Stage primaryStage = (Stage) registerBtn.getScene().getWindow();
         try {
-            DB myObj = new DB();
+            SQLiteDB myObj = new SQLiteDB();
             String[] credentials = {userTextField.getText(), passPasswordField.getText()};
             if(myObj.validateUser(userTextField.getText(), passPasswordField.getText())){
                 FXMLLoader loader = new FXMLLoader();
