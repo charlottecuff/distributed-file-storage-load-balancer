@@ -20,13 +20,14 @@ import java.util.concurrent.TimeUnit;
  */
 public class DockerMySQLtoSQLite {
      // MySQL Docker Connection 
-    private static final String MYSQL_URL = "jdbc:mysql://localhost:3306/mydb";
+    private static final String MYSQL_URL = "jdbc:mysql://mySQL_container:3306/COMP20081";
     private static final String databaseName = "COMP20081";
     private static final String MYSQL_USER = "user";
     private static final String MYSQL_PASSWORD = "password";
+    public DB logger = new DB();
 
     // SQLite Connection
-    private static final String SQLITE_URL = "jdbc:sqlite:localdb.db";
+    private static final String SQLITE_URL = "jdbc:sqlite:comp20081.db";
 
     public  void main(String[] args) {
         syncMySQLToSQLite();
@@ -67,25 +68,24 @@ public class DockerMySQLtoSQLite {
         }
     }
 
-    public void syncSQLiteToMySQL() {
-        try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-            System.out.println("✅ MySQL JDBC Driver Loaded Successfully!");
-        } catch (ClassNotFoundException e) {
-             System.err.println("❌ MySQL JDBC Driver not found!");
-            e.printStackTrace();
-        }
+    public void syncSQLiteToMySQL()throws ClassNotFoundException {
+       
     
-        try (
-        Connection sqliteConn = DriverManager.getConnection(SQLITE_URL);
-        Statement sqliteStmt = sqliteConn.createStatement();
+        try {
+            Class.forName("org.sqlite.JDBC");
+            Connection sqliteConn = DriverManager.getConnection(SQLITE_URL);
+            var sqliteStmt = sqliteConn.createStatement();
+            sqliteStmt.setQueryTimeout(30);
+           
+            ResultSet sqliteRs = sqliteStmt.executeQuery("SELECT * FROM Users");
 
-        Connection mysqlConn = DriverManager.getConnection(MYSQL_URL, MYSQL_USER, MYSQL_PASSWORD);
-        Statement mysqlStmt = mysqlConn.createStatement()
-    ) {
-        ResultSet sqliteRs = sqliteStmt.executeQuery("SELECT * FROM Users");
+       
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            Connection mysqlConn = DriverManager.getConnection("jdbc:mysql://mySQL_container:3306/COMP20081", "user", "password");
+            var mysqlStmt = mysqlConn.createStatement();
 
-        String insertQuery = "USE COMP20081; REPLACE INTO Users (id, name, password, isAdmin) VALUES (?, ?, ?,?)";
+        
+        String insertQuery = "REPLACE INTO Users (id, name, password, isAdmin) VALUES (?, ?, ?,?)";
         try (PreparedStatement mysqlInsert = mysqlConn.prepareStatement(insertQuery)) {
             while (sqliteRs.next()) {
                 mysqlInsert.setInt(1, sqliteRs.getInt("id"));
@@ -95,7 +95,7 @@ public class DockerMySQLtoSQLite {
                 mysqlInsert.executeUpdate();
             }
         }
-        System.out.println("✅ Data successfully synced from SQLite to MySQL (Docker)!");
+   
 
     } catch (SQLException e) {
         e.printStackTrace();
@@ -104,7 +104,7 @@ public class DockerMySQLtoSQLite {
    
     private void startAutoSync() {
         ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
-        scheduler.scheduleAtFixedRate(this::syncSQLiteToMySQL, 0, 5, TimeUnit.MINUTES);
+        //scheduler.scheduleAtFixedRate(this::syncSQLiteToMySQL, 0, 5, TimeUnit.MINUTES);
     }
 
     
