@@ -4,6 +4,7 @@
  */
 package com.mycompany.javafxapplication1;
 
+import java.io.File;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -16,13 +17,13 @@ import javafx.scene.Scene;
 public class User {
     private SimpleStringProperty user;
     private SimpleStringProperty pass;
-    private DB dataB;
+    private SQLiteDB dataB;
     
 
     User(String user, String pass) {
         this.user = new SimpleStringProperty(user);
         this.pass = new SimpleStringProperty(pass);
-        this.dataB = new DB();
+        this.dataB = new SQLiteDB();
     }
 
     public String getUser() {
@@ -40,13 +41,24 @@ public class User {
     }
     
 
-            
+    public boolean isAdmin(String name){
+        try{
+            MySQLContainer database = new MySQLContainer();
+            if (database.isAdmin(name))
+                return true;
+            else
+                return false;
+        }catch(Exception e){
+            e.printStackTrace();
+        }
+        return false;
+    }        
     public boolean login(String user, String pass){
         boolean loginValid = false;
          try {
-            DB myObj = new DB();
+            MySQLContainer database = new MySQLContainer();
             String[] credentials = {user, pass};
-            if(myObj.validateUser(user, pass)){
+            if(database.validateUserLogin(user, pass)){
                 String msg="Valid login";
                 return loginValid = true;
             }
@@ -67,9 +79,8 @@ public class User {
         boolean accountCreated = false;
         
         try{
-            dataB.addDataToDB(user, pass, "FALSE");
-            DockerMySQLtoSQLite mySQLDockerSync = new DockerMySQLtoSQLite();
-            mySQLDockerSync.syncSQLiteToMySQL();
+            MySQLContainer database = new MySQLContainer();
+            database.registerUserDetails(user, pass);
              
             return accountCreated = true;
         }catch(Exception e){
@@ -79,9 +90,11 @@ public class User {
     
     }
      
-    public boolean uploadFile(){
+    public boolean uploadFile(File file){
         //refere to lab 8 on how to upload a file
         // zip a file
+       // FileToDocker fileUploader = new FileToDocker();
+        //fileUploader
         return false;
     }
 
