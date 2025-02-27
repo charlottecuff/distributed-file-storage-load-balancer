@@ -68,7 +68,7 @@ public class SecondaryController {
 
     public void initialise(String[] credentials) {
         userTextField.setText(credentials[0]);
-        DB myObj = new DB();
+        SQLiteDB myObj = new SQLiteDB();
         ObservableList<User> data;
         try {
             data = myObj.getTableInfo();
