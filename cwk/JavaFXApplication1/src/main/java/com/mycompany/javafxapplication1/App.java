@@ -16,14 +16,19 @@ import java.util.logging.Logger;
  * JavaFX App
  */
 public class App extends Application {
+    
+     @Override
+    public void init() throws Exception,ClassNotFoundException {
+        System.out.println("Initializing application...");
+        //DatabaseSync dockerSQLSync = new DatabaseSync();
+        //dockerSQLSync.syncMySQLToSQLite();
+     
+    }
 
     @Override
     public void start(Stage stage) throws IOException, ClassNotFoundException {
-        DatabaseSync dockerSQLSync = new DatabaseSync();
-        dockerSQLSync.syncMySQLToSQLite();
-     
+        
         Stage secondaryStage = new Stage();
-          //dockerSQLSync.syncSQLiteToMySQL();
         SQLiteDB myObj = new SQLiteDB();
         myObj.log("-------- Simple Tutorial on how to make JDBC connection to SQLite DB ------------");
         myObj.log("\n---------- Drop table ----------");
