@@ -370,7 +370,8 @@ public class SQLiteDB {
         try {
             Class.forName("org.sqlite.JDBC");
             connection = DriverManager.getConnection(fileName);
-            var statement = connection.createStatement();
+   
+             var statement = connection.createStatement();
             statement.setQueryTimeout(timeout);
             ResultSet rs = statement.executeQuery("select name, password from " + this.dataBaseTableName);
             String inPass = generateSecurePassword(pass);
@@ -396,7 +397,6 @@ public class SQLiteDB {
 
         return flag;
     }
-    
     public void delUserAccount(String user)throws InvalidKeySpecException, ClassNotFoundException{
         try {
             // create a database connection
