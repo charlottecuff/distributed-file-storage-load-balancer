@@ -10,25 +10,24 @@ package com.mycompany.javafxapplication1;
  * @author ntu-user
  */
 public class Admin extends User {
-    private DB dataB;
+    private MySQLContainer dataB;
     
     public Admin(String user, String pass){
         super(user, pass);
-        this.dataB = new DB();
+        this.dataB = new MySQLContainer();
     }
     
    
-    
     public boolean deleteAccount(String user){
-         boolean accountDeleted = false;
+         
         
         try{
-            dataB.delUserAccount(user);
-            return accountDeleted = true;
+            //dataB.delUserAccount(user);
+            return true;
         }catch(Exception e){
             e.printStackTrace();
         }
-        return accountDeleted = false;
+        return false;
     }
     
     public boolean updateAccount(String user, String pass){
@@ -41,8 +40,8 @@ public class Admin extends User {
         //Change isAdmin to TRUE;
         boolean upgradedAcc = false;
         try{
-            if(dataB.getDataFromTable(user)=="FALSE"){
-                dataB.addDataToDB(user,"TRUE");
+            if(!dataB.isAdmin(user)){
+                dataB.upgradeAcc(user);
                 return upgradedAcc = true;
             }
          }catch(Exception e){
