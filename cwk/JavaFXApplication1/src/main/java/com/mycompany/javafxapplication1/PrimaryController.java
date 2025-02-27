@@ -32,15 +32,30 @@ public class PrimaryController {
     private void loginBtnHandler(ActionEvent event) throws ClassNotFoundException{
         //connects to the mySQL_container and validates user
         Stage FileMangementStage = new Stage();
+        Stage AdminPermissionsStage = new Stage();
         Stage primaryStage = (Stage) registerBtn.getScene().getWindow();
-        
+        FXMLLoader loader = new FXMLLoader();
+        String user = userTextField.getText();
+        String pass =passPasswordField.getText();
+        User currentUser = new User(user, pass);
+            
         try {
-            FXMLLoader loader = new FXMLLoader();
-             User currentUser = new User(userTextField.getText(), passPasswordField.getText());
-                
-            if (currentUser.login(currentUser.getUser(), currentUser.getPass())) { 
+               
+            if (currentUser.login(user, pass)) { 
                 dialogue("user login", "Successful!");        
                 String[] credentials = {userTextField.getText(), passPasswordField.getText()};
+                if(currentUser.isAdmin(user)){
+                loader.setLocation(getClass().getResource("adminPermissions.fxml"));
+                Parent root = loader.load();
+                Scene scene = new Scene(root, 640, 480);
+                AdminPermissionsStage.setScene(scene);
+                AdminPermissionsController controller = loader.getController();
+                AdminPermissionsStage.setTitle("administrator");
+                AdminPermissionsStage.show();
+                primaryStage.close();
+                //controller.initialize();
+              
+                }
                 loader.setLocation(getClass().getResource("FileMangement.fxml"));
                 Parent root = loader.load();
                 Scene scene = new Scene(root, 640, 480);
@@ -58,8 +73,8 @@ public class PrimaryController {
                 FileMangementStage.setScene(scene);
                 FileMangementStage.setTitle("Register a new User");
             }
-            FileMangementStage.show();
-            primaryStage.close();
+
+
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -70,7 +85,6 @@ public class PrimaryController {
     private void registerBtnHandler(ActionEvent event) {
         Stage secondaryStage = new Stage();
         Stage primaryStage = (Stage) registerBtn.getScene().getWindow();
-        SQLiteDB myObj = new SQLiteDB();
         try {
             FXMLLoader loader = new FXMLLoader();
             loader.setLocation(getClass().getResource("register.fxml"));
