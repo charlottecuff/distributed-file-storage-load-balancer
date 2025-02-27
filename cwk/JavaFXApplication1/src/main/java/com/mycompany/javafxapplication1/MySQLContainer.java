@@ -117,6 +117,23 @@ public class MySQLContainer {
         CreateDB();
     }
     
+    public void upgradeAcc(String user)throws InvalidKeySpecException, ClassNotFoundException{
+        try {
+                Class.forName("com.mysql.cj.jdbc.Driver");
+                Connection mysqlConn = DriverManager.getConnection(MYSQL_URL, MYSQL_USER, MYSQL_PASSWORD);
+                Statement mysqlStmt = mysqlConn.createStatement();
+                mysqlStmt.setQueryTimeout(timeout);
+                String query ="REPLACE isAdmin FROM Users WHERE name = ?"; //? is used to prevent sql injection
+                PreparedStatement preparedStatement = mysqlConn.prepareStatement(query);
+                preparedStatement.setString(1, user);
+
+                ResultSet rs = preparedStatement.executeQuery();
+        }catch(Exception e){
+            e.printStackTrace();
+        }
+        
+    }
+    
      public void addDataToDB(String user, String isAdmin, String databaseTableName) throws InvalidKeySpecException, ClassNotFoundException {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
@@ -146,39 +163,27 @@ public class MySQLContainer {
         }
     }
      
-    public void registerUserDetails(String name, String password) throws InvalidKeySpecException, ClassNotFoundException{
-        try {
-             Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection mysqlConn = DriverManager.getConnection(MYSQL_URL, MYSQL_USER, MYSQL_PASSWORD);
-            Statement mysqlStmt = mysqlConn.createStatement();
-            
-            String insertQuery = "INSERT INTO Users ( name, password, isAdmin) VALUES ( ?, ?,?)";
-            PreparedStatement stmt = mysqlConn.prepareStatement(insertQuery);
-             
-            // Set the values to be inserted into the database
-            
-            stmt.setString(1, name);   // Name
-            stmt.setString(2, generateSecurePassword(password)); // password
-            stmt.setString(3,"FALSE");
-           
-            
-            // Execute the insert statement
-            int rowsAffected =  stmt.executeUpdate();
-            // Check how many rows were inserted
-            if (rowsAffected > 0) {
-                System.out.println("Data inserted successfully!");
-            } else {
-                System.out.println("No data was inserted.");
-            }
-
-        } catch (SQLException ex) {
-            Logger.getLogger(SQLiteDB.class.getName()).log(Level.SEVERE, null, ex);
-        } finally {
+        public boolean isAdmin(String user) throws ClassNotFoundException{
+            String result="";
             try {
-                if (connection != null) {
-                    connection.close();
+                Class.forName("com.mysql.cj.jdbc.Driver");
+                Connection mysqlConn = DriverManager.getConnection(MYSQL_URL, MYSQL_USER, MYSQL_PASSWORD);
+                Statement mysqlStmt = mysqlConn.createStatement();
+                mysqlStmt.setQueryTimeout(timeout);
+                String query ="SELECT isAdmin FROM Users WHERE name = ?"; //? is used to prevent sql injection
+                PreparedStatement preparedStatement = mysqlConn.prepareStatement(query);
+                preparedStatement.setString(1, user);
+
+                ResultSet rs = preparedStatement.executeQuery();
+                if (rs.next()) {
+                    // read the result set
+                     
+                    return true;
+         
+                    
                 }
-            } catch (SQLException ex) {
+                
+                       } catch (SQLException ex) {
                 Logger.getLogger(SQLiteDB.class.getName()).log(Level.SEVERE, null, ex);
             } finally {
                 try {
@@ -190,11 +195,58 @@ public class MySQLContainer {
                     System.err.println(e.getMessage());
                 }
             }
+            return false;
         }
-    }
+
+        public void registerUserDetails(String name, String password) throws InvalidKeySpecException, ClassNotFoundException{
+            try {
+                 Class.forName("com.mysql.cj.jdbc.Driver");
+                Connection mysqlConn = DriverManager.getConnection(MYSQL_URL, MYSQL_USER, MYSQL_PASSWORD);
+                Statement mysqlStmt = mysqlConn.createStatement();
+
+                String insertQuery = "INSERT INTO Users ( name, password, isAdmin) VALUES ( ?, ?,?)";
+                PreparedStatement stmt = mysqlConn.prepareStatement(insertQuery);
+
+                // Set the values to be inserted into the database
+
+                stmt.setString(1, name);   // Name
+                stmt.setString(2, generateSecurePassword(password)); // password
+                stmt.setString(3,"FALSE");
+
+
+                // Execute the insert statement
+                int rowsAffected =  stmt.executeUpdate();
+                // Check how many rows were inserted
+                if (rowsAffected > 0) {
+                    System.out.println("Data inserted successfully!");
+                } else {
+                    System.out.println("No data was inserted.");
+                }
+
+            } catch (SQLException ex) {
+                Logger.getLogger(SQLiteDB.class.getName()).log(Level.SEVERE, null, ex);
+            } finally {
+                try {
+                    if (connection != null) {
+                        connection.close();
+                    }
+                } catch (SQLException ex) {
+                    Logger.getLogger(SQLiteDB.class.getName()).log(Level.SEVERE, null, ex);
+                } finally {
+                    try {
+                        if (connection != null) {
+                            connection.close();
+                        }
+                    } catch (SQLException e) {
+                        // connection close failed.
+                        System.err.println(e.getMessage());
+                    }
+                }
+            }
+        }
      
-      public boolean validateUserLogin(String user, String pass) throws InvalidKeySpecException, ClassNotFoundException {
-          Boolean flag = false;
+        public boolean validateUserLogin(String user, String pass) throws InvalidKeySpecException, ClassNotFoundException {
+            Boolean flag = false;
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
             Connection mysqlConn = DriverManager.getConnection(MYSQL_URL, MYSQL_USER, MYSQL_PASSWORD);
