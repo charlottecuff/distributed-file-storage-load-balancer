@@ -1,11 +1,15 @@
 package com.mycompany.javafxapplication1;
 
 import java.io.IOException;
+import java.net.URL;
+import java.util.ArrayList;
 import java.util.Optional;
+import java.util.ResourceBundle;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXMLLoader;
+import javafx.fxml.Initializable;
 import javafx.scene.Group;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -17,7 +21,7 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.paint.Color;
 
-public class PrimaryController {
+public class PrimaryController implements Initializable {
 
     @FXML
     private Button registerBtn;
@@ -27,6 +31,23 @@ public class PrimaryController {
     private TextField userTextField;
     @FXML
     private PasswordField passPasswordField;
+    
+    @Override
+    public void initialize(URL url, ResourceBundle rb) {
+        // TODO
+        try {
+                DatabaseSync dataSync = new DatabaseSync();
+                dataSync.syncMySQLToSQLite();
+  
+             } catch (ClassNotFoundException e) {
+            // Handle exception if MySQL container class is not found
+            e.printStackTrace();  
+        } catch (Exception e) {
+           
+            e.printStackTrace();
+        }
+    }
+          
     
     @FXML 
     private void loginBtnHandler(ActionEvent event) throws ClassNotFoundException{
@@ -45,26 +66,27 @@ public class PrimaryController {
                 dialogue("user login", "Successful!");        
                 String[] credentials = {userTextField.getText(), passPasswordField.getText()};
                 if(currentUser.isAdmin(user)){
-                loader.setLocation(getClass().getResource("adminPermissions.fxml"));
-                Parent root = loader.load();
-                Scene scene = new Scene(root, 640, 480);
-                AdminPermissionsStage.setScene(scene);
-                AdminPermissionsController controller = loader.getController();
-                AdminPermissionsStage.setTitle("administrator");
-                AdminPermissionsStage.show();
-                primaryStage.close();
-                //controller.initialize();
+                    loader.setLocation(getClass().getResource("adminPermissions.fxml"));
+                    Parent root = loader.load();
+                    Scene scene = new Scene(root, 640, 480);
+                    AdminPermissionsStage.setScene(scene);
+                    AdminPermissionsController controller = loader.getController();
+                    AdminPermissionsStage.setTitle("administrator");
+                    AdminPermissionsStage.show();
+                    primaryStage.close();
+                    //controller.initialize();
               
-                }
-                loader.setLocation(getClass().getResource("FileMangement.fxml"));
-                Parent root = loader.load();
-                Scene scene = new Scene(root, 640, 480);
-                FileMangementStage.setScene(scene);
-                FileMangementController controller = loader.getController();
-                FileMangementStage.setTitle("Show users");
-                //controller.initialise(credentials);
-                String msg = "some data sent from Register Controller";
-                FileMangementStage.setUserData(msg);
+                }else{
+                    loader.setLocation(getClass().getResource("FileMangement.fxml"));
+                    Parent root = loader.load();
+                    Scene scene = new Scene(root, 640, 480);
+                    FileMangementStage.setScene(scene);
+                    FileMangementController controller = loader.getController();
+                    FileMangementStage.setTitle("Show users");
+                    //controller.initialise(credentials);
+                    FileMangementStage.show();
+                    primaryStage.close();
+                    }
             } else {
                 dialogue("user login", "Unsuccessful!");
                 loader.setLocation(getClass().getResource("register.fxml"));
