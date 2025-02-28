@@ -7,6 +7,7 @@ package com.mycompany.javafxapplication1;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
+import java.time.LocalTime;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import javafx.event.ActionEvent;
@@ -17,6 +18,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.TextField;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Text;
 import javafx.stage.FileChooser;
@@ -32,7 +34,7 @@ public class FileMangementController implements Initializable {
     @FXML
     private Button upLoadFileBtn;
     @FXML
-    private Text fileText;
+    private TextField fileText;
 
     /**
      * Initializes the controller class.
@@ -54,7 +56,12 @@ public class FileMangementController implements Initializable {
        try{
            if(selectedFile!=null){
             //fileText.setText((String)selectedFile.getCanonicalPath());
-            FileHandler.uploadFileToDocker(selectedFile.getAbsolutePath(), "comp20081-files-server1", "/files");
+            Task upload = new Task("fileUpload", 30);
+            //LocalTime currentTime = new LocalTime();
+            TrafficEmulator traffic = new TrafficEmulator(30);
+            //traffic.addTask("upload",currentTime, 90);
+            traffic.processTasks();
+            FileHandler.uploadFileToDocker(selectedFile.getAbsolutePath(), "comp20081-files-server1", "/app/uploads/");
             dialogue("user login", "Successful!");        
                 
        
