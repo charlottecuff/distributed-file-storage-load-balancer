@@ -4,6 +4,7 @@
  */
 package com.mycompany.javafxapplication1;
 
+import java.io.File;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Optional;
@@ -27,6 +28,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.paint.Color;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 /**
@@ -50,9 +52,7 @@ public class AdminPermissionsController implements Initializable {
     private Button deleteBtn;
     @FXML
     private Button upgradeBtn;
-    @FXML
-    private Button updateBtn;
-    @FXML 
+   @FXML 
     private Button uploadFileBtn;
     @FXML
     private ChoiceBox<String> selectUserBox;
@@ -121,44 +121,56 @@ public class AdminPermissionsController implements Initializable {
     
     @FXML
     private void deleteBtnHandler(ActionEvent event){
-        
-    }
-     public void getUsersTable() {
-        MySQLContainer datab = new MySQLContainer();
-        ObservableList<User> data;
-        //try {
-            //data = datab.getTable("Users");
-            TableColumn user = new TableColumn("User");
-        user.setCellValueFactory(
-        new PropertyValueFactory<>("user"));
-
-        selectUserBox.setOnAction(e -> {
-            //selectUserBox.setItems(data);
-            System.out.println("Selected: ");
-        });
-        //} catch (ClassNotFoundException ex) {
-            //Logger.getLogger(SecondaryController.class.getName()).log(Level.SEVERE, null, ex);
+          try {
+             
+            MySQLContainer dataB = new MySQLContainer();
+            dataB.delAccount(selectUserBox.getValue());
+            dialogue("deleted user", "Successfully");
+            
+            
+        } catch (Exception e) {
+             dialogue("unable to delete user", "Error");
+            e.printStackTrace();
         }
     }
+    @FXML
+    private void upgradeAcc(ActionEvent event){
+         try {
+             
+            MySQLContainer dataB = new MySQLContainer();
+            dataB.upgradeAcc(selectUserBox.getValue());
+            dialogue("upgraded user", "Succesfully");
+            
+            
+        } catch (Exception e) {
+             dialogue("unable to upgrade user", "Error");
+            e.printStackTrace();
+        }
+    }
+    
+    @FXML
+    private void uploadFileEvent(ActionEvent event){
+        Stage FileManagementStage = (Stage) uploadFileBtn.getScene().getWindow();
+        FileManagementStage.setTitle("Select a File");
+
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Open Resource File");
+        File selectedFile = fileChooser.showOpenDialog(FileManagementStage);
+       try{
+           if(selectedFile!=null){
+            //fileText.setText((String)selectedFile.getCanonicalPath());
+            FileHandler.uploadFileToDocker(selectedFile.getAbsolutePath(), "comp20081-files-server1", "/app/uploads/");
+            dialogue("user login", "Successful!");        
+                
+       
+        }
+       }catch(Exception e){
+           e.printStackTrace();
+       } 
+    }
+}
+    
      
-//     @FXML
-//     public void showActiveUsersBox(ActionEvent event){
-//        MySQLContainer datab = new MySQLContainer();
-//        ObservableList<User> data;
-//        try {
-//            data = datab.getTable("Users");
-//            TableColumn user = new TableColumn("User");
-//        user.setCellValueFactory(
-//        new PropertyValueFactory<>("user"));
-//
-//        selectUserBox.setOnAction(e -> {
-//            //selectUserBox.getItems().addAll(data);
-//            System.out.println("Selected: ");
-//        });
-//        } catch (ClassNotFoundException ex) {
-//            Logger.getLogger(SecondaryController.class.getName()).log(Level.SEVERE, null, ex);
-//        }
-//    }
      
     
 
