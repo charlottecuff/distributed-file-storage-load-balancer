@@ -5,8 +5,12 @@
 package com.mycompany.javafxapplication1;
 
 import java.net.URL;
+import java.util.ArrayList;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -17,7 +21,11 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ChoiceBox;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 
@@ -33,21 +41,49 @@ public class AdminPermissionsController implements Initializable {
     @FXML
     private Button findUserBtn;
     @FXML
-    private TextField findUserTB;
-    @FXML
     private TextField createUserTB;
     @FXML
     private TextField userPasswordTB;
     @FXML
     private TextField rePasswordTB;
+    @FXML
+    private Button deleteBtn;
+    @FXML
+    private Button upgradeBtn;
+    @FXML
+    private Button updateBtn;
+    @FXML 
+    private Button uploadFileBtn;
+    @FXML
+    private ChoiceBox<String> selectUserBox;
+    
+    private String[] test = {"hello", "world", ":)"};
     
     /**
      * Initializes the controller class.
+     * @param url
+     * @param rb
+     * @throws java.lang.ClassNotFoundException
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         // TODO
-    }
+        try {
+            
+            MySQLContainer data = new MySQLContainer();
+            ArrayList<String> users;
+            
+            users = data.getTable("Users");
+            
+            
+            selectUserBox.getItems().addAll(users); 
+        } catch (ClassNotFoundException e) {
+            // Handle exception if MySQL container class is not found
+            e.printStackTrace();  
+        } catch (Exception e) {
+           
+            e.printStackTrace();
+        }}
     
     private void dialogue(String headerMsg, String contentMsg) {
         Stage secondaryStage = new Stage();
@@ -83,4 +119,49 @@ public class AdminPermissionsController implements Initializable {
         }
     }
     
-}
+    @FXML
+    private void deleteBtnHandler(ActionEvent event){
+        
+    }
+     public void getUsersTable() {
+        MySQLContainer datab = new MySQLContainer();
+        ObservableList<User> data;
+        //try {
+            //data = datab.getTable("Users");
+            TableColumn user = new TableColumn("User");
+        user.setCellValueFactory(
+        new PropertyValueFactory<>("user"));
+
+        selectUserBox.setOnAction(e -> {
+            //selectUserBox.setItems(data);
+            System.out.println("Selected: ");
+        });
+        //} catch (ClassNotFoundException ex) {
+            //Logger.getLogger(SecondaryController.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }
+     
+//     @FXML
+//     public void showActiveUsersBox(ActionEvent event){
+//        MySQLContainer datab = new MySQLContainer();
+//        ObservableList<User> data;
+//        try {
+//            data = datab.getTable("Users");
+//            TableColumn user = new TableColumn("User");
+//        user.setCellValueFactory(
+//        new PropertyValueFactory<>("user"));
+//
+//        selectUserBox.setOnAction(e -> {
+//            //selectUserBox.getItems().addAll(data);
+//            System.out.println("Selected: ");
+//        });
+//        } catch (ClassNotFoundException ex) {
+//            Logger.getLogger(SecondaryController.class.getName()).log(Level.SEVERE, null, ex);
+//        }
+//    }
+     
+    
+
+
+
+
