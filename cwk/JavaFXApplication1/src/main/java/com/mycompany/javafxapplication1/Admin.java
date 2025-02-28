@@ -22,7 +22,7 @@ public class Admin extends User {
          
         
         try{
-            //dataB.delUserAccount(user);
+            dataB.delAccount(user);
             return true;
         }catch(Exception e){
             e.printStackTrace();
