@@ -12,12 +12,12 @@ import java.io.IOException;
  * @author ntu-user
  */
 public class FileToDocker {
-    private static final String containerName = "comp20081-files-server4"; // Replace with your container name or ID
-    private static final String DEST_PATH = "/app/uploads/"; // Destination inside container
+    private   String containerName = "comp20081-files-server1"; // 
+    private   final String DEST_PATH = "/app/uploads/"; // Destination inside container
     
     public FileToDocker(String containerName){
-       // this.containerName = containerName;
-        //this.DEST_PATH = 
+       this.containerName = containerName;
+       
     }
     
      private void copyFileToDocker(File file) {
