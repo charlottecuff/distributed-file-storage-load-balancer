@@ -18,7 +18,8 @@ public class FileHandler {
             String command = "docker cp " + filePath + " " + containerName + ":" + containerPath;
             System.out.println("Executing: " + command);
 
-            ProcessBuilder processBuilder = new ProcessBuilder("cmd.exe", "/c", command);
+            ProcessBuilder processBuilder = new ProcessBuilder("powershell.exe", "/c", command);
+            processBuilder.redirectErrorStream(true);
             Process process = processBuilder.start();
 
             BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
