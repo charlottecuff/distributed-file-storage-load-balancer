@@ -25,6 +25,9 @@ import java.util.logging.Logger;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 import java.sql.PreparedStatement;
+import java.util.ArrayList;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 
 /**
  *
@@ -134,7 +137,7 @@ public class MySQLContainer {
         
     }
     
-     public void addDataToDB(String user, String isAdmin, String databaseTableName) throws InvalidKeySpecException, ClassNotFoundException {
+    public void addDataToDB(String user, String isAdmin, String databaseTableName) throws InvalidKeySpecException, ClassNotFoundException {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
             Connection mysqlConn = DriverManager.getConnection(MYSQL_URL, MYSQL_USER, MYSQL_PASSWORD);
@@ -163,7 +166,7 @@ public class MySQLContainer {
         }
     }
      
-        public boolean isAdmin(String user) throws ClassNotFoundException{
+    public boolean isAdmin(String user) throws ClassNotFoundException{
             String result="";
             try {
                 Class.forName("com.mysql.cj.jdbc.Driver");
@@ -172,15 +175,16 @@ public class MySQLContainer {
                 mysqlStmt.setQueryTimeout(timeout);
                 String query ="SELECT isAdmin FROM Users WHERE name = ?"; //? is used to prevent sql injection
                 PreparedStatement preparedStatement = mysqlConn.prepareStatement(query);
-                preparedStatement.setString(1, user);
+                preparedStatement.setString(1,user);
 
                 ResultSet rs = preparedStatement.executeQuery();
                 if (rs.next()) {
                     // read the result set
-                     
-                    return true;
+                    result = rs.getString("isAdmin"); // Assuming isAdmin is stored as INT (1 or 0)
+                    if(result.equals("TRUE")){
+                        return true;
          
-                    
+                    }   
                 }
                 
                        } catch (SQLException ex) {
@@ -195,10 +199,11 @@ public class MySQLContainer {
                     System.err.println(e.getMessage());
                 }
             }
+          
             return false;
         }
 
-        public void registerUserDetails(String name, String password) throws InvalidKeySpecException, ClassNotFoundException{
+    public void registerUserDetails(String name, String password) throws InvalidKeySpecException, ClassNotFoundException{
             try {
                  Class.forName("com.mysql.cj.jdbc.Driver");
                 Connection mysqlConn = DriverManager.getConnection(MYSQL_URL, MYSQL_USER, MYSQL_PASSWORD);
@@ -245,7 +250,7 @@ public class MySQLContainer {
             }
         }
      
-        public boolean validateUserLogin(String user, String pass) throws InvalidKeySpecException, ClassNotFoundException {
+    public boolean validateUserLogin(String user, String pass) throws InvalidKeySpecException, ClassNotFoundException {
             Boolean flag = false;
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
@@ -280,7 +285,7 @@ public class MySQLContainer {
         return flag;
     }
       
-      public String generateSecurePassword(String password) throws InvalidKeySpecException {
+    public String generateSecurePassword(String password) throws InvalidKeySpecException {
         String finalval = null;
 
         byte[] securePassword = hash(password.toCharArray(), saltValue.getBytes());
@@ -290,7 +295,7 @@ public class MySQLContainer {
         return finalval;
     }
       
-       private byte[] hash(char[] password, byte[] salt) throws InvalidKeySpecException {
+    private byte[] hash(char[] password, byte[] salt) throws InvalidKeySpecException {
         PBEKeySpec spec = new PBEKeySpec(password, salt, iterations, keylength);
         Arrays.fill(password, Character.MIN_VALUE);
         try {
@@ -303,7 +308,7 @@ public class MySQLContainer {
         }
     }
 
-   private String getSaltvalue(int length) {
+    private String getSaltvalue(int length) {
         StringBuilder finalval = new StringBuilder(length);
 
         for (int i = 0; i < length; i++) {
@@ -312,4 +317,57 @@ public class MySQLContainer {
 
         return new String(finalval);
     }
+   
+    public ArrayList<String> getTable(String table) throws ClassNotFoundException{
+       ArrayList<String> result = new ArrayList<String>();
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            Connection mysqlConn = DriverManager.getConnection(MYSQL_URL, MYSQL_USER, MYSQL_PASSWORD);
+            Statement mysqlStmt = mysqlConn.createStatement();
+            mysqlStmt.setQueryTimeout(timeout);
+            ResultSet rs = mysqlStmt.executeQuery("select name from " + table);
+            while (rs.next()) {
+                // read the result set
+                result.add(rs.getString("name"));
+            }
+            
+        } catch (SQLException ex) {
+            Logger.getLogger(SQLiteDB.class.getName()).log(Level.SEVERE, null, ex);
+        } finally {
+            try {
+                if (connection != null) {
+                    connection.close();
+                }
+            } catch (SQLException e) {
+                // connection close failed.
+                System.err.println(e.getMessage());
+            }
+        }
+        return result;
+    }
+   
+   public void delAccount(String user) throws ClassNotFoundException{
+       try {
+            // create a database connection
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            Connection mysqlConn = DriverManager.getConnection(MYSQL_URL, MYSQL_USER, MYSQL_PASSWORD);
+            String query = "DELETE FROM users WHERE name = ?";
+            PreparedStatement Stmt = mysqlConn.prepareStatement(query);
+    
+            Stmt.setString(1, user);
+            Stmt.executeUpdate();
+    
+       } catch (SQLException ex) {
+            Logger.getLogger(SQLiteDB.class.getName()).log(Level.SEVERE, null, ex);
+        } finally {
+            try {
+                if (connection != null) {
+                    connection.close();
+                }
+            } catch (SQLException e) {
+                // connection close failed.
+                System.err.println(e.getMessage());
+            }
+        }
+   }
 }
