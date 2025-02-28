@@ -20,9 +20,7 @@ public class App extends Application {
      @Override
     public void init() throws Exception,ClassNotFoundException {
         System.out.println("Initializing application...");
-        //DatabaseSync dockerSQLSync = new DatabaseSync();
-        //dockerSQLSync.syncMySQLToSQLite();
-     
+        
     }
 
     @Override
